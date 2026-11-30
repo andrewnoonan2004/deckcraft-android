@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/storytold/deckcraft",
   "branch": "main",
-  "current_commit": "c4674f24fb11eda1cdb440253c88fac686cbbafe",
-  "current_tag": "v0.16.0",
-  "last_synced_at": "2026-11-08T22:50:00Z"
+  "current_commit": "03365c2d7f5b26c26f96689a6b1a1778c8d789b4",
+  "current_tag": "v0.20.0-nightly.20261130.46332624394.1.g03365c2d7f5b",
+  "last_synced_at": "2026-11-30T02:07:48Z"
 }

@@ -33,7 +33,12 @@ pub(super) fn background(app: &mut SlideApp, ui: &mut Ui) {
                     run(app, "design.background", json!({"gradient": crate::fillui::gradient_json(&g)}));
                 }
                 "picture" => {
-                    app.pick_picture_param("design.background", "picture");
+                    if let Some(pick) = app.services.pick_open.as_mut()
+                        && let Some(path) = pick("picture")
+                        && let Some(Ok(bytes)) = app.services.read.as_ref().map(|r| r(&path))
+                    {
+                        let _ = app.run("design.background", json!({"picture": deckcraft_engine::cmd::base64_encode(&bytes)}));
+                    }
                 }
                 "pattern" => run(app, "design.background", json!({"pattern": {"preset": "pct20", "fg": "accent1", "bg": "bg1"}})),
                 _ => run(app, "design.background", json!({"reset": true})),
@@ -71,8 +76,12 @@ pub(super) fn background(app: &mut SlideApp, ui: &mut Ui) {
             }
         }
         Some(Fill::Picture(pf)) => {
-            if ui.button("Insert picture from file…").clicked() {
-                app.pick_picture_param("design.background", "picture");
+            if ui.button("Insert picture from file…").clicked()
+                && let Some(pick) = app.services.pick_open.as_mut()
+                && let Some(path) = pick("picture")
+                && let Some(Ok(bytes)) = app.services.read.as_ref().map(|r| r(&path))
+            {
+                let _ = app.run("design.background", json!({"picture": deckcraft_engine::cmd::base64_encode(&bytes)}));
             }
             picture_background_options(app, ui, pf);
         }
@@ -147,7 +156,7 @@ fn picture_background_options(app: &mut SlideApp, ui: &mut Ui, pf: &deckcraft_mo
     };
     ui.horizontal(|ui| {
         let field = ui.add_sized(vec2(72.0, 20.0), egui::Label::new("Alignment"));
-        let combo = craft_ui::ComboBox::from_id_salt("bg-align").selected_text(align_name).width(140.0).show_ui(ui, |ui| {
+        let combo = egui::ComboBox::from_id_salt("bg-align").selected_text(align_name).width(140.0).show_ui(ui, |ui| {
             for (k, l) in [
                 ("tl", "Top Left"),
                 ("t", "Top"),
@@ -174,7 +183,7 @@ fn picture_background_options(app: &mut SlideApp, ui: &mut Ui, pf: &deckcraft_mo
     };
     ui.horizontal(|ui| {
         let field = ui.add_sized(vec2(72.0, 20.0), egui::Label::new("Mirror"));
-        let combo = craft_ui::ComboBox::from_id_salt("bg-mirror").selected_text(mirror_name).width(140.0).show_ui(ui, |ui| {
+        let combo = egui::ComboBox::from_id_salt("bg-mirror").selected_text(mirror_name).width(140.0).show_ui(ui, |ui| {
             for (k, l) in [("none", "None"), ("x", "Horizontal"), ("y", "Vertical"), ("xy", "Both")] {
                 if ui.selectable_label(flip == k, l).clicked() {
                     run(app, "design.background", json!({"pictureProps": {"mirror": k}}));
